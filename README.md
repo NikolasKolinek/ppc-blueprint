@@ -5,6 +5,8 @@ connectors, platform skills, safety rules, daily checks and the approved-operati
 Built from a production setup that runs a CZ/SK e-commerce client (Google Ads, Merchant Center, Sklik, Heureka,
 Mergado, Meta, GA4 …), made client-neutral.
 
+**Architecture and data flow diagram:** https://claude.ai/artifact/DwEHmSseh4FCdfrPUvUnEj
+
 ## Start a new client (≈ 1 hour, mostly logins)
 
 ```shell

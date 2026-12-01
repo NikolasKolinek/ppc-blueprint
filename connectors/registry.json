@@ -1,0 +1,689 @@
+{
+ "_comment": "Every system the blueprint knows. setup.py reads client.json → connectors, picks the entries here and writes .mcp.json + copies the skills. status: production = runs at a client today; hosted = vendor's own MCP, used in production at least once; vendor = vendor's own MCP, not yet used by us – verify the URL and scopes at onboarding; template = our local server scaffold, written without access – finish and test before relying on it; manual = no API/MCP, the skill only describes how to work with exports or the UI.",
+ "placeholders": "{root} = repo path, {py} = venv python, {slug} = client slug, {secrets} = {root}/secrets, {client.x.y} = value from client.json",
+ "connectors": {
+  "google_ads": {
+   "category": "ads",
+   "name": "Google Ads (read)",
+   "status": "production",
+   "server": "google-ads",
+   "kind": "stdio",
+   "command": "~/.local/bin/google-ads-mcp",
+   "args": [],
+   "env": {
+    "GOOGLE_APPLICATION_CREDENTIALS": "{adc}",
+    "GOOGLE_PROJECT_ID": "{client.google.cloud_project}",
+    "GOOGLE_ADS_DEVELOPER_TOKEN": "@secret:google_ads_developer_token",
+    "GOOGLE_ADS_LOGIN_CUSTOMER_ID": "{client.google.ads_mcc}"
+   },
+   "secrets": [
+    "google_ads_developer_token"
+   ],
+   "auth": "docs/auth/google.md",
+   "skills": [
+    "google-ads"
+   ],
+   "install": "pipx install git+https://github.com/googleads/google-ads-mcp.git"
+  },
+  "google_ads_write": {
+   "category": "ads",
+   "name": "Google Ads (write, dry-run first)",
+   "status": "production",
+   "server": "google-ads-write",
+   "kind": "stdio",
+   "command": "{py}",
+   "args": [
+    "{root}/mcp/ads_write_mcp/server.py"
+   ],
+   "env": {
+    "GOOGLE_APPLICATION_CREDENTIALS": "{adc}",
+    "GOOGLE_ADS_DEVELOPER_TOKEN": "@secret:google_ads_developer_token",
+    "GOOGLE_ADS_LOGIN_CUSTOMER_ID": "{client.google.ads_mcc}",
+    "CLIENT_CONFIG": "{root}/client.json"
+   },
+   "secrets": [
+    "google_ads_developer_token"
+   ],
+   "auth": "docs/auth/google.md",
+   "skills": [
+    "google-ads",
+    "shopping-tiering"
+   ]
+  },
+  "merchant_center": {
+   "category": "feeds",
+   "name": "Google Merchant Center",
+   "status": "production",
+   "server": "merchant-center",
+   "kind": "stdio",
+   "command": "{py}",
+   "args": [
+    "{root}/mcp/ads_write_mcp/google_mcp_proxy.py"
+   ],
+   "env": {
+    "GOOGLE_APPLICATION_CREDENTIALS": "{adc}",
+    "GOOGLE_CLOUD_PROJECT": "{client.google.cloud_project}",
+    "MCP_ENDPOINT": "https://merchantapi.googleapis.com/mcp",
+    "MCP_SCOPES": "https://www.googleapis.com/auth/content"
+   },
+   "secrets": [],
+   "auth": "docs/auth/google.md",
+   "skills": [
+    "merchant-center"
+   ]
+  },
+  "ga4": {
+   "category": "analytics",
+   "name": "Google Analytics 4",
+   "status": "production",
+   "server": "google-analytics",
+   "kind": "stdio",
+   "command": "~/.local/bin/google-analytics-mcp",
+   "args": [],
+   "env": {
+    "GOOGLE_APPLICATION_CREDENTIALS": "{adc}",
+    "GOOGLE_PROJECT_ID": "{client.google.cloud_project}",
+    "GOOGLE_CLOUD_PROJECT": "{client.google.cloud_project}"
+   },
+   "secrets": [],
+   "auth": "docs/auth/google.md",
+   "skills": [
+    "ga4-gtm"
+   ],
+   "install": "pipx install analytics-mcp"
+  },
+  "gtm": {
+   "category": "analytics",
+   "name": "Google Tag Manager (REST over ADC, no MCP)",
+   "status": "production",
+   "server": null,
+   "secrets": [],
+   "auth": "docs/auth/google.md",
+   "skills": [
+    "ga4-gtm"
+   ]
+  },
+  "search_console": {
+   "category": "analytics",
+   "name": "Google Search Console (read-only)",
+   "status": "production",
+   "server": "gsc-{slug}",
+   "kind": "stdio",
+   "command": "{py}",
+   "args": [
+    "{root}/mcp/gsc_mcp/server.py"
+   ],
+   "env": {
+    "GSC_TOKEN_FILE": "{secrets}/gsc_token.json",
+    "GSC_SITE_FILTER": "{client.client.link_marker}",
+    "QUOTA_PROJECT": "{client.google.cloud_project}",
+    "CLIENT_SLUG": "{slug}"
+   },
+   "secrets": [
+    "gsc_token.json (login: python mcp/gsc_mcp/login.py)"
+   ],
+   "auth": "docs/auth/google.md",
+   "skills": [
+    "search-console"
+   ]
+  },
+  "bigquery": {
+   "category": "analytics",
+   "name": "BigQuery (read-only)",
+   "status": "production",
+   "server": "bq-{slug}",
+   "kind": "stdio",
+   "command": "{py}",
+   "args": [
+    "{root}/mcp/bq_mcp/server.py"
+   ],
+   "env": {
+    "BQ_JOB_PROJECT": "{client.google.bq_job_project}",
+    "QUOTA_PROJECT": "{client.google.cloud_project}",
+    "CLIENT_SLUG": "{slug}",
+    "BQ_ALLOWED": "{client.google.bq_allowed}"
+   },
+   "secrets": [],
+   "auth": "docs/auth/google.md",
+   "skills": [
+    "bigquery"
+   ]
+  },
+  "google_sheets": {
+   "category": "files",
+   "name": "Google Sheets",
+   "status": "production",
+   "server": "google-sheets",
+   "kind": "stdio",
+   "command": "{py}",
+   "args": [
+    "{root}/mcp/ads_write_mcp/google_mcp_proxy.py"
+   ],
+   "env": {
+    "GOOGLE_APPLICATION_CREDENTIALS": "{adc}",
+    "GOOGLE_CLOUD_PROJECT": "{client.google.cloud_project}",
+    "MCP_ENDPOINT": "https://sheets.googleapis.com/mcp",
+    "MCP_SCOPES": "https://www.googleapis.com/auth/spreadsheets"
+   },
+   "secrets": [],
+   "auth": "docs/auth/google.md",
+   "skills": []
+  },
+  "meta_ads": {
+   "category": "ads",
+   "name": "Meta Ads (Facebook/Instagram)",
+   "status": "hosted",
+   "server": "meta-ads",
+   "kind": "http",
+   "url": "https://mcp.facebook.com/ads",
+   "secrets": [
+    "OAuth in /mcp – log in with the client's business only"
+   ],
+   "auth": "docs/auth/hosted.md",
+   "skills": [
+    "meta-ads"
+   ]
+  },
+  "microsoft_ads": {
+   "category": "ads",
+   "name": "Microsoft Advertising (Bing)",
+   "status": "template",
+   "server": "msads-{slug}",
+   "kind": "stdio",
+   "command": "{py}",
+   "args": [
+    "{root}/mcp/msads_mcp/server.py"
+   ],
+   "env": {
+    "MSADS_TOKEN_FILE": "{secrets}/msads_refresh.json",
+    "MSADS_DEVELOPER_TOKEN": "@secret:msads_developer_token",
+    "CLIENT_CONFIG": "{root}/client.json"
+   },
+   "secrets": [
+    "msads_developer_token",
+    "msads_refresh.json (login: python mcp/msads_mcp/login.py)"
+   ],
+   "auth": "docs/auth/microsoft.md",
+   "skills": [
+    "microsoft-ads"
+   ]
+  },
+  "tiktok_ads": {
+   "category": "ads",
+   "name": "TikTok Ads (Marketing API)",
+   "status": "template",
+   "server": "tiktok-{slug}",
+   "kind": "stdio",
+   "command": "{py}",
+   "args": [
+    "{root}/mcp/tiktok_mcp/server.py"
+   ],
+   "env": {
+    "TIKTOK_TOKEN_FILE": "{secrets}/tiktok_token",
+    "CLIENT_CONFIG": "{root}/client.json"
+   },
+   "secrets": [
+    "tiktok_token (long-lived access token of a TikTok for Business app)"
+   ],
+   "auth": "docs/auth/other_apis.md",
+   "skills": [
+    "tiktok-ads"
+   ]
+  },
+  "linkedin_ads": {
+   "category": "ads",
+   "name": "LinkedIn Ads",
+   "status": "manual",
+   "server": null,
+   "secrets": [],
+   "auth": "docs/auth/other_apis.md",
+   "skills": [
+    "linkedin-ads"
+   ]
+  },
+  "sklik": {
+   "category": "ads",
+   "name": "Seznam Sklik (Drak API)",
+   "status": "production",
+   "server": "sklik-{slug}",
+   "kind": "stdio",
+   "command": "{py}",
+   "args": [
+    "{root}/mcp/sklik_mcp/server.py"
+   ],
+   "env": {
+    "SKLIK_TOKEN_FILE": "{secrets}/sklik_token",
+    "SKLIK_USER_ID": "{client.markets.0.sklik_user_id}"
+   },
+   "secrets": [
+    "sklik_token"
+   ],
+   "auth": "docs/auth/other_apis.md",
+   "skills": [
+    "sklik"
+   ]
+  },
+  "zbozi_fenix": {
+   "category": "feeds",
+   "name": "Seznam Nákupy / Zboží.cz (API Fénix, read-only)",
+   "status": "production",
+   "server": "fenix-{slug}",
+   "kind": "stdio",
+   "command": "{py}",
+   "args": [
+    "{root}/mcp/fenix_mcp/server.py"
+   ],
+   "env": {
+    "FENIX_TOKEN_FILE": "{secrets}/sklik_token",
+    "FENIX_PREMISE_ID": "@ask",
+    "CLIENT_SLUG": "{slug}"
+   },
+   "secrets": [
+    "sklik_token (line 'API Fénix')"
+   ],
+   "auth": "docs/auth/other_apis.md",
+   "skills": [
+    "sklik"
+   ]
+  },
+  "heureka": {
+   "category": "feeds",
+   "name": "Heureka CZ/SK (API Gateway)",
+   "status": "production",
+   "server": "heureka-{slug}",
+   "kind": "stdio",
+   "command": "{py}",
+   "args": [
+    "{root}/mcp/heureka_mcp/server.py"
+   ],
+   "env": {
+    "HEUREKA_TOKEN_FILE": "{secrets}/heureka_token",
+    "CLIENT_SLUG": "{slug}"
+   },
+   "secrets": [
+    "heureka_token"
+   ],
+   "auth": "docs/auth/other_apis.md",
+   "skills": [
+    "heureka"
+   ]
+  },
+  "beed": {
+   "category": "feeds",
+   "name": "Dataweps Beed (Heureka bidding, read-only)",
+   "status": "production",
+   "server": "beed-{slug}",
+   "kind": "stdio",
+   "command": "{py}",
+   "args": [
+    "{root}/mcp/beed_mcp/server.py"
+   ],
+   "env": {
+    "BEED_TOKEN_FILE": "{secrets}/heureka_token",
+    "CLIENT_SLUG": "{slug}"
+   },
+   "secrets": [
+    "heureka_token (Beed lines)"
+   ],
+   "auth": "docs/auth/other_apis.md",
+   "skills": [
+    "heureka"
+   ]
+  },
+  "mergado": {
+   "category": "feeds",
+   "name": "Mergado (feed management)",
+   "status": "hosted",
+   "server": "mergado",
+   "kind": "http",
+   "url": "https://mcp.mergado.com",
+   "secrets": [
+    "mergado_token (PAT, for REST fallbacks)",
+    "OAuth in /mcp"
+   ],
+   "auth": "docs/auth/hosted.md",
+   "skills": [
+    "mergado"
+   ]
+  },
+  "glami": {
+   "category": "feeds",
+   "name": "GLAMI (fashion comparison)",
+   "status": "manual",
+   "server": null,
+   "secrets": [],
+   "auth": "docs/auth/other_apis.md",
+   "skills": [
+    "comparison-sites"
+   ]
+  },
+  "shop_platform": {
+   "category": "shop",
+   "name": "E-shop platform (orders, products, revenue)",
+   "choose_one": true,
+   "options": {
+    "shopify": {
+     "status": "vendor",
+     "server": "shopify-{slug}",
+     "kind": "stdio",
+     "command": "{py}",
+     "args": [
+      "{root}/mcp/shop_mcp/server.py"
+     ],
+     "env": {
+      "SHOP_PLATFORM": "shopify",
+      "SHOP_TOKEN_FILE": "{secrets}/shop_token",
+      "SHOP_DOMAIN": "@ask"
+     },
+     "secrets": [
+      "shop_token (Admin API access token, read_orders + read_products)"
+     ]
+    },
+    "shoptet": {
+     "status": "template",
+     "server": "shoptet-{slug}",
+     "kind": "stdio",
+     "command": "{py}",
+     "args": [
+      "{root}/mcp/shop_mcp/server.py"
+     ],
+     "env": {
+      "SHOP_PLATFORM": "shoptet",
+      "SHOP_TOKEN_FILE": "{secrets}/shop_token"
+     },
+     "secrets": [
+      "shop_token (Shoptet API access token from a private add-on)"
+     ]
+    },
+    "woocommerce": {
+     "status": "template",
+     "server": "woo-{slug}",
+     "kind": "stdio",
+     "command": "{py}",
+     "args": [
+      "{root}/mcp/shop_mcp/server.py"
+     ],
+     "env": {
+      "SHOP_PLATFORM": "woocommerce",
+      "SHOP_TOKEN_FILE": "{secrets}/shop_token",
+      "SHOP_DOMAIN": "@ask"
+     },
+     "secrets": [
+      "shop_token (consumer_key:consumer_secret, read-only key)"
+     ]
+    },
+    "upgates": {
+     "status": "template",
+     "server": "upgates-{slug}",
+     "kind": "stdio",
+     "command": "{py}",
+     "args": [
+      "{root}/mcp/shop_mcp/server.py"
+     ],
+     "env": {
+      "SHOP_PLATFORM": "upgates",
+      "SHOP_TOKEN_FILE": "{secrets}/shop_token",
+      "SHOP_DOMAIN": "@ask"
+     },
+     "secrets": [
+      "shop_token (login:api_key)"
+     ]
+    },
+    "custom": {
+     "status": "manual",
+     "server": null,
+     "secrets": [],
+     "note": "own platform – usually BigQuery or a DB export; describe it in CLIENT.md"
+    }
+   },
+   "auth": "docs/auth/other_apis.md",
+   "skills": [
+    "shop-platform"
+   ]
+  },
+  "tasks": {
+   "category": "work",
+   "name": "Task management",
+   "choose_one": true,
+   "options": {
+    "linear": {
+     "status": "hosted",
+     "server": "tasks-{slug}",
+     "kind": "http",
+     "url": "https://mcp.linear.app/mcp",
+     "secrets": [
+      "OAuth in /mcp – the client's workspace"
+     ]
+    },
+    "jira": {
+     "status": "vendor",
+     "server": "tasks-{slug}",
+     "kind": "http",
+     "url": "https://mcp.atlassian.com/v1/sse",
+     "secrets": [
+      "OAuth in /mcp – the client's Atlassian site"
+     ]
+    },
+    "asana": {
+     "status": "vendor",
+     "server": "tasks-{slug}",
+     "kind": "http",
+     "url": "https://mcp.asana.com/sse",
+     "secrets": [
+      "OAuth in /mcp"
+     ]
+    },
+    "notion": {
+     "status": "vendor",
+     "server": "tasks-{slug}",
+     "kind": "http",
+     "url": "https://mcp.notion.com/mcp",
+     "secrets": [
+      "OAuth in /mcp"
+     ]
+    },
+    "monday": {
+     "status": "vendor",
+     "server": "tasks-{slug}",
+     "kind": "http",
+     "url": "https://mcp.monday.com/sse",
+     "secrets": [
+      "OAuth in /mcp"
+     ]
+    },
+    "clickup": {
+     "status": "template",
+     "server": "tasks-{slug}",
+     "kind": "stdio",
+     "command": "{py}",
+     "args": [
+      "{root}/mcp/clickup_mcp/server.py"
+     ],
+     "env": {
+      "CLICKUP_TOKEN_FILE": "{secrets}/clickup_token",
+      "CLICKUP_WORKSPACE": "{client.tasks.workspace}",
+      "CLICKUP_LIST": "{client.tasks.project}"
+     },
+     "secrets": [
+      "clickup_token (personal API token pk_…)"
+     ],
+     "note": "ClickUp also announced an official MCP – if available at onboarding, prefer it (status vendor) and keep this server as fallback"
+    },
+    "trello": {
+     "status": "manual",
+     "server": null,
+     "secrets": []
+    },
+    "none": {
+     "status": "manual",
+     "server": null,
+     "secrets": [],
+     "note": "changes are logged to reports/changelog.md instead"
+    }
+   },
+   "auth": "docs/auth/hosted.md",
+   "skills": [
+    "tasks"
+   ]
+  },
+  "chat": {
+   "category": "work",
+   "name": "Team chat",
+   "choose_one": true,
+   "options": {
+    "slack": {
+     "status": "production",
+     "server": "chat-{slug}",
+     "kind": "stdio",
+     "command": "{py}",
+     "args": [
+      "{root}/mcp/slack_mcp/server.py"
+     ],
+     "env": {
+      "SLACK_TOKEN_FILE": "{secrets}/slack_token",
+      "SLACK_TEAM_DOMAIN": "{client.chat.workspace}",
+      "CLIENT_SLUG": "{slug}"
+     },
+     "secrets": [
+      "slack_token (user token xoxp-, scopes in docs/auth/slack.md)"
+     ]
+    },
+    "teams": {
+     "status": "template",
+     "server": "chat-{slug}",
+     "kind": "stdio",
+     "command": "{py}",
+     "args": [
+      "{root}/mcp/msgraph_mcp/server.py"
+     ],
+     "env": {
+      "MS_TOKEN_FILE": "{secrets}/ms_graph_token.json",
+      "MS_GRAPH_MODE": "teams",
+      "MS_EXPECTED_DOMAIN": "{client.client.email_domain}"
+     },
+     "secrets": [
+      "ms_graph_token.json (device-code login: python mcp/msgraph_mcp/login.py)"
+     ]
+    },
+    "google_chat": {
+     "status": "manual",
+     "server": null,
+     "secrets": []
+    },
+    "none": {
+     "status": "manual",
+     "server": null,
+     "secrets": []
+    }
+   },
+   "auth": "docs/auth/slack.md",
+   "skills": [
+    "chat"
+   ]
+  },
+  "mail": {
+   "category": "work",
+   "name": "Mailbox (read-only)",
+   "choose_one": true,
+   "options": {
+    "gmail": {
+     "status": "production",
+     "server": "mail-{slug}",
+     "kind": "stdio",
+     "command": "{py}",
+     "args": [
+      "{root}/mcp/gmail_mcp/server.py"
+     ],
+     "env": {
+      "GMAIL_TOKEN_FILE": "{secrets}/gmail_token.json",
+      "GMAIL_EXPECTED_DOMAIN": "{client.client.email_domain}",
+      "QUOTA_PROJECT": "{client.google.cloud_project}",
+      "CLIENT_SLUG": "{slug}"
+     },
+     "secrets": [
+      "gmail_token.json (login: python mcp/gmail_mcp/login.py)"
+     ]
+    },
+    "outlook": {
+     "status": "template",
+     "server": "mail-{slug}",
+     "kind": "stdio",
+     "command": "{py}",
+     "args": [
+      "{root}/mcp/msgraph_mcp/server.py"
+     ],
+     "env": {
+      "MS_TOKEN_FILE": "{secrets}/ms_graph_token.json",
+      "MS_GRAPH_MODE": "mail",
+      "MS_EXPECTED_DOMAIN": "{client.client.email_domain}"
+     },
+     "secrets": [
+      "ms_graph_token.json (shared with Teams)"
+     ]
+    },
+    "none": {
+     "status": "manual",
+     "server": null,
+     "secrets": []
+    }
+   },
+   "auth": "docs/auth/google.md",
+   "skills": [
+    "mail"
+   ]
+  },
+  "files": {
+   "category": "work",
+   "name": "Shared files (read-only)",
+   "choose_one": true,
+   "options": {
+    "google_drive": {
+     "status": "production",
+     "server": "files-{slug}",
+     "kind": "stdio",
+     "command": "{py}",
+     "args": [
+      "{root}/mcp/drive_mcp/server.py"
+     ],
+     "env": {
+      "DRIVE_EXPECTED_DOMAIN": "{client.client.email_domain}",
+      "DRIVE_QUOTA_PROJECT": "{client.google.cloud_project}",
+      "CLIENT_SLUG": "{slug}"
+     },
+     "secrets": []
+    },
+    "sharepoint": {
+     "status": "template",
+     "server": "files-{slug}",
+     "kind": "stdio",
+     "command": "{py}",
+     "args": [
+      "{root}/mcp/msgraph_mcp/server.py"
+     ],
+     "env": {
+      "MS_TOKEN_FILE": "{secrets}/ms_graph_token.json",
+      "MS_GRAPH_MODE": "files",
+      "MS_EXPECTED_DOMAIN": "{client.client.email_domain}"
+     },
+     "secrets": [
+      "ms_graph_token.json (shared with Teams)"
+     ]
+    },
+    "dropbox": {
+     "status": "manual",
+     "server": null,
+     "secrets": []
+    },
+    "none": {
+     "status": "manual",
+     "server": null,
+     "secrets": []
+    }
+   },
+   "auth": "docs/auth/google.md",
+   "skills": [
+    "files"
+   ]
+  }
+ }
+}

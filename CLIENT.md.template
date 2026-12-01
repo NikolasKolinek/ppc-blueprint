@@ -1,0 +1,73 @@
+# {{client.name}} – client knowledge
+
+What Claude needs to know about this client beyond `client.json`. Skills point here by section name, so keep the
+headings. Write facts with a date and source ("Jana, chat 3. 2.: …"). Ids that code uses live in `client.json` – here
+only ids that people and skills need for orientation. No secrets.
+
+## Accounts & ids per market
+
+The machine-readable ids are in `client.json → markets` / `google` / `tasks` / `chat`. Here:
+- what each account is for (main / acquisition / brand / legacy), and **which accounts to ignore** that the logins can
+  see (other clients, legacy shells, empty GA4 properties);
+- Merchant Center hierarchy (MCA → sub-accounts, standalone), data sources and what they fetch, the account the feeds
+  authenticate as;
+- GTM containers (public id + API path), server-side GTM host;
+- brand asset ids (logo, business name) used in Google Ads builds.
+
+## People & approvals
+
+| Name | Role | Approves | Contact / chat id |
+|---|---|---|---|
+| | | | |
+
+- Who may say "go" for spend, up to which amount; who only requests.
+- Important channels / shared folders and what happens there.
+- Who to ask for: tracking/IT, product data, creatives, prices and promos.
+
+## Measurement quirks
+
+- Consent mode and its effect (share of unattributed purchases).
+- Primary conversion actions per platform, enhanced conversions / CAPI / S2S status, known duplicates.
+- Which numbers are the source of truth for evaluation (Ads gtag? shop orders? internal attribution?).
+- Checkout event order verified on the site.
+- BigQuery tables useful for marketing, their refresh time and caveats.
+
+## Naming convention
+
+The client's campaign naming if it differs from the default in the `google-ads` skill; examples of current names;
+which reports/jobs depend on names.
+
+## Per-platform specifics
+
+### Google Ads
+Live structures (tiering / catch-all campaigns, shared lists by id), bidding targets, account-level suffix, scripts
+running in the account.
+
+### Merchant / feeds
+Feed tool e-shops and projects per channel, their rebuild rhythm, important rules (sale price safety net, zero-price
+hiding, availability fix), known feed bugs on the shop side.
+
+### Sklik
+Accounts (main / acquisition), wallet, retargeting code and lists, Zboží premise id, SEM status.
+
+### Meta
+Business id, ad accounts and their currency, pixels, CAPI, catalogs.
+
+### Comparison sites
+Which sites, feed path (e.g. feed tool → bidding tool → site), who bids, account managers.
+
+### Shop
+Platform, order statuses that count, VAT/shipping in revenue, where stock/prices come from.
+
+## Budgets & plans
+
+Where the approved media plan lives (link, owner), how it maps to `tools/detect/plan.json`, monthly/weekly caps, credit
+or invoicing specifics (prepaid wallets).
+
+## Do-not-touch list
+
+Campaigns, rules, tags or settings Claude must not change (managed by someone else, legal, brand), with the reason.
+
+## Open questions
+
+Things still unknown after onboarding – ask when relevant, then move the answer to its section.

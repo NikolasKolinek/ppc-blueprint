@@ -1,0 +1,11 @@
+{
+ "_comment": "Copy to plan.json (path in client.json → detector.plan_file). Weekly budgets in client.json → fx.report_currency, weeks start on Monday. Keys of a week are platform names as the detector names them without the market code ('Google Ads', 'Sklik') or a group below. groups: Google Ads campaigns matched by name (GAQL LIKE) and optional channel type, summed across markets.",
+ "source": "who approved the plan and where it lives, e.g. 'Q1 media plan sheet, approved by the head of marketing 2026-01-02'",
+ "weeks": {
+  "2026-01-05": {"Google Ads": 100000, "Sklik": 20000, "Spring sale Search": 8000},
+  "2026-01-12": {"Google Ads": 100000, "Sklik": 20000}
+ },
+ "groups": {
+  "Spring sale Search": {"name_like": "Spring sale |%", "channel": "SEARCH"}
+ }
+}

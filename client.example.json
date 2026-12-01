@@ -1,0 +1,127 @@
+{
+  "_comment": "Copy to client.json (git-ignored is NOT needed – no secrets here) and fill in. Secrets go to secrets/ via setup.py. Empty string = not used / unknown yet.",
+  "client": {
+    "name": "Acme Shop",
+    "slug": "acme",
+    "language": "cs",
+    "operator": "Your Name",
+    "operator_email": "you@acme.cz",
+    "email_domain": "acme.cz",
+    "web_domains": [
+      "acme.cz",
+      "acme.sk"
+    ],
+    "link_marker": "acme",
+    "approvers": [
+      "Your Name"
+    ],
+    "team": [
+      {
+        "name": "Jana Nováková",
+        "role": "head of marketing – approves budgets",
+        "chat_id": ""
+      }
+    ]
+  },
+  "markets": [
+    {
+      "code": "CZ",
+      "currency": "CZK",
+      "country_geo": 2203,
+      "language_id": 1021,
+      "feed_label": "CZ",
+      "google_ads": "",
+      "ga4_property": "",
+      "merchant_center": "",
+      "meta_ad_account": "",
+      "microsoft_ads": "",
+      "sklik_user_id": "",
+      "site_url": "https://www.acme.cz/",
+      "merchant_data_source": "",
+      "tiktok_advertiser": ""
+    },
+    {
+      "code": "SK",
+      "currency": "EUR",
+      "country_geo": 2703,
+      "language_id": 1033,
+      "feed_label": "SK",
+      "google_ads": "",
+      "ga4_property": "",
+      "merchant_center": "",
+      "meta_ad_account": "",
+      "microsoft_ads": "",
+      "sklik_user_id": "",
+      "site_url": "https://www.acme.sk/",
+      "merchant_data_source": "",
+      "tiktok_advertiser": ""
+    }
+  ],
+  "fx": {
+    "report_currency": "CZK",
+    "rates": {
+      "EUR": 25.2
+    }
+  },
+  "google": {
+    "cloud_project": "",
+    "ads_mcc": "",
+    "bq_job_project": "",
+    "bq_cost_table": "",
+    "bq_allowed": "project.dataset,project.other_dataset"
+  },
+  "connectors": {
+    "google_ads": true,
+    "google_ads_write": true,
+    "merchant_center": true,
+    "ga4": true,
+    "gtm": true,
+    "search_console": true,
+    "bigquery": false,
+    "google_sheets": true,
+    "meta_ads": false,
+    "microsoft_ads": false,
+    "tiktok_ads": false,
+    "linkedin_ads": false,
+    "sklik": false,
+    "zbozi_fenix": false,
+    "heureka": false,
+    "beed": false,
+    "mergado": false,
+    "glami": false,
+    "shop_platform": "none",
+    "tasks": "linear",
+    "chat": "slack",
+    "mail": "gmail",
+    "files": "google_drive"
+  },
+  "tasks": {
+    "_comment": "tool-specific: linear team key, clickup space/list id, jira project key, asana project gid …",
+    "workspace": "",
+    "project": "",
+    "issue_prefix": "MKT"
+  },
+  "chat": {
+    "_comment": "slack: workspace domain (acme.slack.com → acme); teams: tenant + team name; google_chat: space id",
+    "workspace": "",
+    "watch_people": []
+  },
+  "server": {
+    "enabled": false,
+    "host_alias": "ppc",
+    "linux_user": "acme",
+    "report_time": "09:30",
+    "detect_time": "08:30",
+    "ntfy_topic_file": "secrets/ntfy_topic"
+  },
+  "detector": {
+    "spend_drop": 0.5,
+    "spend_jump": 1.6,
+    "roas_drop": 0.5,
+    "pace_alert": 1.15,
+    "plan_file": "tools/detect/plan.json",
+    "min_abs": 0,
+    "credit_days": 5,
+    "sklik_wallet_user_id": ""
+  }
+}

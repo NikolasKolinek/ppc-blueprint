@@ -1,0 +1,45 @@
+# --- Secrets: never in git (CLAUDE.md). Copied to the server by server/push_secrets.sh ---
+# client.json is NOT ignored: ids and settings only, it is meant to be committed.
+secrets/*
+!secrets/.gitkeep
+!secrets/README.md
+.mcp.json
+*_token
+*_token.json
+*refresh*.json
+.claude/settings.local.json
+*.pem
+*.key
+*.p12
+.env
+
+# --- Runtime state and output (lives on each machine) ---
+reports/*
+!reports/.gitkeep
+*.log
+tools/scheduled/state.json
+tools/detect/state.json
+tools/ops/state.json
+tools/ops/queue_local/
+tools/chat_watch/state.json
+tools/chat_watch/tasks/
+
+# tools/detect/plan.json and tools/scheduled/schedule.json are committed in the client repo: the server pulls them.
+
+# --- Mail attachments, HAR, customer data: local only ---
+mcp/gmail_mcp/attachments/
+*.har
+
+# --- Big binaries: banners stay on the shared drive ---
+imports/
+creatives/
+archive/creatives/
+
+# --- Python / OS ---
+.venv/
+.venv
+*.nosync/
+venv/
+__pycache__/
+*.pyc
+.DS_Store

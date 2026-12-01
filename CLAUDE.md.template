@@ -1,0 +1,52 @@
+# {{client.name}} – performance marketing
+
+Claude runs PPC for {{client.name}} together with {{client.operator}}. Answer in **{{language_name}}**.
+Client facts used by code live in `client.json`; client knowledge (people, approvals, quirks) in `CLIENT.md` – read it
+at the start of every session and keep it current. Platform know-how is in `.claude/skills/<skill>/SKILL.md`.
+
+## Connected systems
+
+{{connectors_table}}
+
+Status: production = runs at a client today · hosted = vendor MCP we have used · vendor = vendor MCP not used yet, verify ·
+template = our scaffold, test before relying on it · manual = no API, work from exports/UI.
+
+## Skills
+
+{{skills_table}}
+
+## Rules that apply everywhere
+
+- **Spend needs an explicit OK.** Build new campaigns PAUSED; enabling, raising budgets or loosening targets only after
+  {{approvers}} says so ("spusť" / "go"). Approval for one change does not carry over to the next.
+- Write tools are dry-run by default. Apply only after a clean dry run and the OK.
+- Secrets stay in `secrets/` (and the git-ignored `.mcp.json`). Never print or paste them.
+- OAuth / login URLs: send them as text, never open a browser (it grabs the wrong account).
+- Every URL given to {{client.operator}} must contain "{{client.link_marker}}" (browser-profile routing); otherwise append
+  `?{{client.link_marker}}_1` (no query string) or `&{{client.link_marker}}_1` (with one), always before a `#fragment`.
+  Delete this rule in CLIENT.md if the operator does not use profile routing.
+- Only this client's accounts and workspaces. Hosted connectors (Meta, Linear, Mergado …) may show other clients of the
+  same login – ignore them; the ids in `client.json` are the allow-list.
+- Chat posts and emails go out only after {{client.operator}} approves the exact text. Mail is read-only.
+- HAR files and anything with customer data are analysed locally only and deleted afterwards.
+- Different currencies are never summed ({{currencies}}); convert only with `client.json → fx` and say so.
+- After every applied change: comment on the matching task in {{tasks_tool}} (what, why, who approved) – or append to
+  `reports/changelog.md` when there is no task tool.
+
+## Layout
+
+```
+client.json           ids, currencies, enabled connectors (no secrets)       CLIENT.md   client knowledge
+campaigns/            one-off scripts: <ticket>_<what>.py, docstring says what was agreed and when; move to archive/ once applied
+campaigns/search_specs/  JSON Search campaign specs (mcp/ads_write_mcp/build_search_campaign.py, mcp/sklik_mcp/build_sklik_campaign.py)
+tools/                run_env.py (runs a script with the MCP env), detect/ (daily anomaly push), ops/ (approved-operations queue),
+                      scheduled/ (read-only report jobs), chat_watch/
+mcp/                  local MCP servers – paths are referenced by .mcp.json; re-run setup.py after moving anything
+reports/              output of scheduled jobs and evaluations           secrets/   tokens (git-ignored)
+server/               VPS bootstrap (one Linux user per client)          docs/      briefs, auth guides, design
+```
+
+Scheduled evaluations: add a prompt to `tools/scheduled/jobs/` and a line to `tools/scheduled/schedule.json`, commit + push
+– they run on the server (read-only). Scheduled changes (launch, pause, budget at a set time): only after
+{{approvers}}'s OK for exactly that change, as a JSON in `tools/ops/queue/` (format in `tools/ops/run_ops.py`, check with
+`--check`), commit + push; the server runs it once, without an LLM, and pushes the log.

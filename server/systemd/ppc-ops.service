@@ -1,0 +1,10 @@
+[Unit]
+Description={slug}: approved operations queue (tools/ops/run_ops.py) – deterministic scripts, no LLM
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/ppc
+ExecStartPre=-/usr/bin/git pull -q --ff-only
+ExecStart=%h/ppc/.venv/bin/python tools/ops/run_ops.py
+TimeoutStartSec=40min

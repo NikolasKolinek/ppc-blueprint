@@ -1,0 +1,9 @@
+[Unit]
+Description={slug}: anomaly check daily {detect_time}
+
+[Timer]
+OnCalendar=*-*-* {detect_time}:00 {tz}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Run as the client user on the server:  ppc/server/watch toggle | on | off | status   (chat watch)
+#                                        ppc/server/watch rc on | off | status        (Claude Remote Control)
+# Phone: one Shortcut "Run script over SSH" → ppc/server/watch toggle, then Show Notification with the output.
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+if [ "$1" = rc ]; then
+  case "$2" in on) systemctl --user start claude-rc ;; off) systemctl --user stop claude-rc ;; esac
+  systemctl --user is-active -q claude-rc && echo "🟢 Remote Control ON ($(id -un)-ppc)" || echo "🔴 Remote Control OFF"; exit 0
+fi
+T=chat-watch.timer
+case "$1" in
+  on)     systemctl --user start $T ;;
+  off)    systemctl --user stop $T ;;
+  toggle) systemctl --user is-active -q $T && systemctl --user stop $T || systemctl --user start $T ;;
+esac
+systemctl --user is-active -q $T && echo "🟢 Chat watch ON" || echo "🔴 Chat watch OFF"
+n=$(ls ~/ppc/tools/chat_watch/tasks 2>/dev/null | wc -l)
+[ "$n" -gt 0 ] && echo "Drafts waiting: $n (latest: $(ls -t ~/ppc/tools/chat_watch/tasks | head -1))"
+exit 0

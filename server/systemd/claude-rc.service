@@ -1,0 +1,14 @@
+[Unit]
+Description={slug}: Claude Remote Control (sessions from the Claude mobile app / claude.ai/code)
+After=network-online.target
+
+[Service]
+Type=forking
+WorkingDirectory=%h/ppc
+# tmux gives the CLI a sized terminal; the loop restarts it if it exits. Full claude.ai login, not the setup-token.
+ExecStart=/usr/bin/tmux new-session -d -s rc -x 200 -y 50 "while true; do env -u CLAUDE_CODE_OAUTH_TOKEN %h/.local/bin/claude remote-control --name {slug}-ppc --spawn=same-dir; sleep 10; done"
+ExecStop=/usr/bin/tmux kill-session -t rc
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,38 @@
+#cloud-config
+# Server bootstrap for the PPC stack (any Ubuntu 24.04+ VPS; tested on Hetzner CPX/CAX). Render it with
+#   server/render_cloud_init.sh <admin-user> <ssh-public-key-file> <hostname> [timezone]
+# (reads the one-time Tailscale auth key from secrets/tskey, prints the result / copies it to the clipboard), then paste
+# into "Cloud config" when creating the server. After the first boot the server is reachable only over Tailscale.
+# Only the admin user is created here (sudo, key login). Each client gets its own user without sudo later:
+#   sudo ~/ppc-admin/server/add_client.sh <slug> <repo-url>
+users:
+  - name: {admin}
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    ssh_authorized_keys: ["{ssh_key}"]
+package_update: true
+package_upgrade: true
+packages: [git, tmux, jq, curl, rsync, python3-venv, python3-pip, pipx, ufw, fail2ban, unattended-upgrades]
+write_files:
+  - path: /etc/ssh/sshd_config.d/10-hardening.conf
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      AllowGroups sudo ppc-clients
+swap:
+  filename: /swapfile
+  size: 4G
+  maxsize: 4G
+runcmd:
+  - groupadd -f ppc-clients
+  - chmod 700 /home/{admin}
+  - curl -fsSL https://tailscale.com/install.sh | sh
+  - tailscale up --authkey={tskey} --hostname={hostname}
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow in on tailscale0
+  - ufw --force enable
+  - systemctl restart ssh
+  - timedatectl set-timezone {tz}

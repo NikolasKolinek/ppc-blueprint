@@ -1,0 +1,10 @@
+[Unit]
+Description={slug}: chat watch – one poll (tools/chat_watch/watch.py)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/ppc
+ExecStartPre=-/usr/bin/git pull -q --ff-only
+ExecStart=%h/ppc/.venv/bin/python tools/chat_watch/watch.py
+TimeoutStartSec=40min

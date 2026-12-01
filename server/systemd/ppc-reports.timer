@@ -1,0 +1,9 @@
+[Unit]
+Description={slug}: reports daily {report_time} (after the Google Ads quota reset)
+
+[Timer]
+OnCalendar=*-*-* {report_time}:00 {tz}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+[Unit]
+Description={slug}: scheduled read-only reports (tools/scheduled/run_due.py)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/ppc
+ExecStartPre=-/usr/bin/git pull -q --ff-only
+ExecStartPre=/usr/bin/mkdir -p %h/ppc/reports/logs
+ExecStart=%h/ppc/.venv/bin/python tools/scheduled/run_due.py
+TimeoutStartSec=3h

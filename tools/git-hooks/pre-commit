@@ -1,0 +1,8 @@
+#!/bin/sh
+# Blocks commits that contain secret files or token-looking strings. Installed by setup.py
+# (git config core.hooksPath tools/git-hooks). client.json is allowed: it holds ids and settings, never secrets.
+bad=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)(secrets/.+|\.mcp\.json|\.env|[^/]*_token(\.json)?|[^/]*refresh[^/]*\.json|ntfy_topic|tskey|adc\.json|application_default_credentials\.json|settings\.local\.json|[^/]*\.(pem|key|p12|har))$' | grep -v '\.gitkeep$')
+[ -n "$bad" ] && { printf 'pre-commit: secret file staged:\n%s\n' "$bad"; exit 1; }
+hits=$(git diff --cached -U0 | grep -E '^\+' | grep -nE 'xox[bpae]-[0-9A-Za-z-]{10,}|gh[opsu]_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}|ya29\.[0-9A-Za-z_-]{20,}|AIza[0-9A-Za-z_-]{30,}|EAA[0-9A-Za-z]{30,}|sk-ant-[0-9A-Za-z_-]{10,}|sk-[A-Za-z0-9]{32,}|pk_[0-9]+_[0-9A-Z]{20,}|shpat_[0-9a-f]{20,}|1//0[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|"?(developer_token|client_secret|refresh_token|access_token|api_key)"?\s*[:=]\s*"[^"]{10,}"')
+[ -n "$hits" ] && { echo "pre-commit: token-like string in staged changes (line numbers of the diff):"; echo "$hits" | cut -d: -f1 | head; exit 1; }
+exit 0

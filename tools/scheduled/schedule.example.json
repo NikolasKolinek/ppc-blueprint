@@ -1,0 +1,5 @@
+[
+ {"job": "daily_feed_check", "when": "daily"},
+ {"job": "budget_pacing", "when": "daily"},
+ {"job": "weekly_account_review", "when": "every:7"}
+]

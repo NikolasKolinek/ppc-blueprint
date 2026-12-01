@@ -1,0 +1,6 @@
+[Unit]
+Description={slug}: chat watch every 5 minutes – started/stopped by hand (server/watch on|off), not enabled at boot
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
